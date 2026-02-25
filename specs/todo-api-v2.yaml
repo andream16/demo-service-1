@@ -1,0 +1,238 @@
+openapi: "3.0.3"
+info:
+  title: Task API
+  description: |
+    CRUD API for task management (v2).
+    Successor to the Todo API v1 with breaking changes including resource
+    renaming, UUID-based IDs, status enums, nested metadata, response
+    envelopes, and PATCH-based updates.
+  version: "2.0.0"
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /api/v2/tasks:
+    get:
+      summary: List tasks filtered by status
+      operationId: listTasks
+      tags:
+        - Tasks
+      parameters:
+        - name: status
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+          description: Filter tasks by status.
+      responses:
+        "200":
+          description: A list of tasks matching the filter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskListResponse"
+        "400":
+          description: Missing or invalid status parameter.
+    post:
+      summary: Create a task
+      operationId: createTask
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: The created task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+        "400":
+          description: Invalid request body.
+
+  /api/v2/tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: The task ID (UUID).
+    get:
+      summary: Get a task by ID
+      operationId: getTask
+      tags:
+        - Tasks
+      responses:
+        "200":
+          description: The requested task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+        "404":
+          description: Task not found.
+    patch:
+      summary: Partially update a task
+      operationId: updateTask
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: The updated task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+        "400":
+          description: Invalid request body.
+        "404":
+          description: Task not found.
+    delete:
+      summary: Delete a task
+      operationId: deleteTask
+      tags:
+        - Tasks
+      responses:
+        "204":
+          description: Task deleted successfully.
+        "404":
+          description: Task not found.
+
+components:
+  schemas:
+    TaskStatus:
+      type: string
+      enum:
+        - PENDING
+        - IN_PROGRESS
+        - DONE
+      example: PENDING
+
+    TaskPriority:
+      type: string
+      enum:
+        - LOW
+        - MEDIUM
+        - HIGH
+      example: MEDIUM
+
+    TaskMetadata:
+      type: object
+      required:
+        - createdAt
+        - updatedAt
+        - createdBy
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2025-01-16T08:00:00Z"
+        createdBy:
+          type: string
+          example: "user@example.com"
+
+    Task:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - priority
+        - metadata
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          example: "Buy groceries"
+        summary:
+          type: string
+          example: "Milk, eggs, bread"
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        priority:
+          $ref: "#/components/schemas/TaskPriority"
+        metadata:
+          $ref: "#/components/schemas/TaskMetadata"
+
+    ResponseMeta:
+      type: object
+      required:
+        - requestId
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: "req-550e8400-e29b-41d4-a716-446655440000"
+
+    TaskResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          $ref: "#/components/schemas/Task"
+        meta:
+          $ref: "#/components/schemas/ResponseMeta"
+
+    TaskListResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        meta:
+          $ref: "#/components/schemas/ResponseMeta"
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - name
+        - priority
+      properties:
+        name:
+          type: string
+          example: "Buy groceries"
+        summary:
+          type: string
+          example: "Milk, eggs, bread"
+        priority:
+          $ref: "#/components/schemas/TaskPriority"
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Buy groceries and snacks"
+        summary:
+          type: string
+          example: "Milk, eggs, bread, chips"
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        priority:
+          $ref: "#/components/schemas/TaskPriority"
