@@ -59,13 +59,13 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>${project.basedir}/specs/todo-api-v1.yaml</inputSpec>
+                            <inputSpec>${project.basedir}/specs/todo-api-v2.yaml</inputSpec>
                             <generatorName>java</generatorName>
                             <library>native</library>
                             <output>${project.build.directory}/generated-sources/openapi</output>
-                            <apiPackage>com.example.todo.client.api</apiPackage>
-                            <modelPackage>com.example.todo.client.model</modelPackage>
-                            <invokerPackage>com.example.todo.client</invokerPackage>
+                            <apiPackage>com.example.task.client.api</apiPackage>
+                            <modelPackage>com.example.task.client.model</modelPackage>
+                            <invokerPackage>com.example.task.client</invokerPackage>
                             <generateApiTests>false</generateApiTests>
                             <generateModelTests>false</generateModelTests>
                             <configOptions>
@@ -84,7 +84,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>
-                    <mainClass>com.example.todo.TodoClientDemo</mainClass>
+                    <mainClass>com.example.task.TaskClientDemo</mainClass>
                 </configuration>
             </plugin>
 
